@@ -1,1 +1,1 @@
-# smog-winter-assistant
+# winter-smog-assistant
