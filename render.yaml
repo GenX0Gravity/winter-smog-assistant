@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: winter-smog-assistant
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: GROK_MODEL
+        value: grok-4.7
+      - key: XAI_API_KEY
+        sync: false
