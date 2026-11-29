@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "open-meteo-air-quality": {
+      "command": "python",
+      "args": ["src/mcp/server.py"],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}

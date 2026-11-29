@@ -1,0 +1,38 @@
+# Git & VCS
+.git/
+.gitignore
+
+# Environment files with secrets
+.env
+*.env
+!*.env.example
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.coverage
+
+# SQLite database files created at runtime
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+src/data/*.db
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Editor & OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Agent session databases & CLI caches
+.gemini/
+.adk/
+session.db

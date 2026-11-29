@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Winter Smog Assistant · Clean Air & Motion Guidance</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Motion Styles -->
+  <link rel="stylesheet" href="/static/styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              900: '#042f2e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-teal-500 selection:text-slate-950 relative">
+
+  <!-- Ambient Background Light -->
+  <div class="ambient-glow"></div>
+
+  <!-- Header -->
+  <header class="relative z-30 border-b border-slate-800/60 bg-slate-950/40 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center text-slate-950 shadow-md shadow-teal-500/20 text-sm font-black">
+          🌬️
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
+            Winter Smog Assistant
+            <span class="inline-block w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Actions: Multilingual Bulletin Share, City Switcher, and Hotspot Report -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Multilingual Bulletin Share Button with Language Selector -->
+        <div class="flex items-center bg-slate-900/90 rounded-xl border border-slate-800 p-0.5 text-xs shadow-sm">
+          <div class="flex items-center px-1 border-r border-slate-800 mr-1 text-[11px]">
+            <button onclick="setBulletinLang('en')" id="lang-en" class="px-1.5 py-0.5 rounded text-teal-400 font-bold transition">EN</button>
+            <button onclick="setBulletinLang('bn')" id="lang-bn" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white transition">বাংলা</button>
+            <button onclick="setBulletinLang('hi')" id="lang-hi" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white transition">हिंदी</button>
+          </div>
+          <button onclick="shareNeighborhoodBulletin()" class="flex items-center gap-1.5 px-2.5 py-1 text-slate-300 hover:text-teal-300 font-medium transition" title="Copy privacy-safe WhatsApp alert">
+            <i data-lucide="share-2" class="w-3.5 h-3.5 text-teal-400"></i>
+            <span class="hidden sm:inline">Share Bulletin</span>
+          </button>
+        </div>
+
+        <!-- City Switcher Pills -->
+        <div class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-slate-800 text-xs overflow-x-auto max-w-full">
+          <button onclick="setCity('Kolkata')" id="city-Kolkata" class="city-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition font-medium whitespace-nowrap">Kolkata</button>
+          <button onclick="setCity('Delhi')" id="city-Delhi" class="city-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition font-medium whitespace-nowrap">Delhi</button>
+          <button onclick="setCity('Mumbai')" id="city-Mumbai" class="city-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition font-medium whitespace-nowrap">Mumbai</button>
+          <button onclick="setCity('Bengaluru')" id="city-Bengaluru" class="city-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition font-medium whitespace-nowrap">Bengaluru</button>
+          <button onclick="setCity('Lahore')" id="city-Lahore" class="city-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition font-medium whitespace-nowrap">Lahore</button>
+        </div>
+
+        <!-- Report Hotspot -->
+        <button onclick="openReportModal()" title="Report local smog hotspot" class="p-2 rounded-xl bg-slate-900/80 hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-500/30 transition text-xs flex items-center gap-1.5">
+          <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
+          <span class="hidden md:inline font-medium">Report Hotspot</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hyperlocal Hotspot Notice (shows only if active incident reported nearby) -->
+  <div id="hotspotBanner" class="hidden relative z-20 bg-rose-950/70 border-b border-rose-500/30 px-4 py-2.5 text-xs text-rose-200">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+        <span class="font-bold text-rose-300">Nearby Hotspot:</span>
+        <span id="hotspotBannerText">Open waste burning reported nearby. Windows must stay sealed.</span>
+      </div>
+      <button onclick="dismissHotspotBanner()" class="text-rose-400 hover:text-white text-xs px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Offline / Fallback Notice Banner -->
+  <div id="offlineFallbackBanner" class="hidden relative z-20 bg-amber-950/60 border-b border-amber-500/30 px-4 py-2 text-xs text-amber-200">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="cloud-off" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+        <span class="font-bold text-amber-300">Offline Resilience:</span>
+        <span id="offlineBannerText">Live network telemetry unreachable. Operating with local calibrated atmospheric dispersion model.</span>
+      </div>
+      <button onclick="dismissOfflineBanner()" class="text-amber-400 hover:text-white text-xs px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Container: Clean, Calm Motion-Driven Dashboard -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 w-full space-y-8">
+
+    <!-- ELEMENT 1: Animated Air-Quality Status Ring with PM2.5 in µg/m³ and Short Status Label -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center relative overflow-hidden" id="section-status-ring">
+      <div class="flex items-center justify-between w-full max-w-md text-xs text-slate-400 mb-2">
+        <span id="locationName" class="font-semibold text-slate-300 flex items-center gap-1">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-teal-400"></i>
+          <span>Kolkata</span>
+        </span>
+        <span id="telemetryBadge" class="bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 px-2 py-0.5 rounded font-mono text-[10px]">
+          [MODEL ESTIMATE / FORECAST]
+        </span>
+      </div>
+
+      <!-- Animated SVG Ring -->
+      <div class="relative w-56 h-56 sm:w-64 sm:h-64 my-2 flex items-center justify-center">
+        <svg class="w-full h-full transform -rotate-90 ring-glow-pulse" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="90" class="ring-track" stroke-width="12" fill="none" />
+          <circle id="aqiRingProgress" cx="100" cy="100" r="90" 
+            class="ring-indicator" 
+            stroke-width="12" 
+            stroke-linecap="round" 
+            fill="none" 
+            stroke="url(#ringGradient)" />
+          <defs>
+            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2dd4bf" id="gradStop1" />
+              <stop offset="100%" stop-color="#14b8a6" id="gradStop2" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <!-- Center Content: PM2.5, µg/m³, and Status -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none text-center px-4">
+          <span class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-0.5">PM2.5 Level</span>
+          <div class="flex items-baseline justify-center gap-1">
+            <span id="pm25Val" class="text-5xl sm:text-6xl font-black text-white tracking-tight font-mono">--</span>
+          </div>
+          <span class="text-xs font-bold text-teal-400 uppercase tracking-wider mt-0.5">µg/m³</span>
+          <div id="statusPill" class="mt-2.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30">
+            Moderate Air
+          </div>
+        </div>
+      </div>
+
+      <!-- Concise Secondary Metric Row -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400">
+        <span class="flex items-center gap-1">
+          <span class="text-slate-500">US AQI:</span>
+          <strong id="aqiNumber" class="text-slate-200 font-mono">--</strong>
+        </span>
+        <span class="text-slate-700">·</span>
+        <span class="flex items-center gap-1">
+          <span class="text-slate-500">PM10:</span>
+          <strong id="pm10Val" class="text-slate-200 font-mono">-- µg/m³</strong>
+        </span>
+        <span class="text-slate-700">·</span>
+        <span class="flex items-center gap-1">
+          <i data-lucide="thermometer" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span id="tempVal" class="text-slate-200 font-mono">-- °C</span>
+        </span>
+        <span class="text-slate-700">·</span>
+        <span class="flex items-center gap-1">
+          <i data-lucide="wind" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span id="windVal" class="text-slate-200 font-mono">-- km/h</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Sleek 'Share Neighborhood Bulletin' with English / Bengali / Hindi Toggle on the Main Screen -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border border-teal-500/20 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-teal-950/20 shadow-lg" id="section-share-bulletin">
+      <div class="flex items-center gap-3 text-left w-full sm:w-auto">
+        <div class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0 shadow-inner">
+          <i data-lucide="send" class="w-5 h-5 text-teal-400"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-white tracking-wide">Share Neighborhood Bulletin</h3>
+            <span class="text-[10px] font-mono text-teal-300 bg-teal-500/10 border border-teal-500/20 px-2 py-0.5 rounded-full font-semibold">Privacy-Safe</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">
+            Instant WhatsApp alert with today's PM2.5 (µg/m³), safe outdoor window & community clean-air tip.
+          </p>
+        </div>
+      </div>
+
+      <!-- Language Toggle & WhatsApp Copy Button -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0 w-full sm:w-auto justify-end">
+        <!-- English / Bengali / Hindi Segmented Language Toggle -->
+        <div class="flex items-center bg-slate-950/90 rounded-xl border border-slate-800 p-1 text-xs shadow-inner">
+          <button onclick="setBulletinLang('en')" id="main-lang-en" class="px-2.5 py-1 rounded-lg text-teal-400 font-bold bg-teal-500/10 border border-teal-500/20 transition">English</button>
+          <button onclick="setBulletinLang('bn')" id="main-lang-bn" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">বাংলা</button>
+          <button onclick="setBulletinLang('hi')" id="main-lang-hi" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">हिंदी</button>
+        </div>
+
+        <!-- WhatsApp Copy Action Button -->
+        <button onclick="shareNeighborhoodBulletin()" id="btnShareBulletinMain" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-bold text-xs tracking-wide shadow-md shadow-teal-500/20 hover:shadow-teal-500/30 active:scale-95 transition-all">
+          <i data-lucide="share-2" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span>Share Bulletin</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ELEMENT 2: Animated Timeline Strip & Animated 'Smog-Lid' Air Column -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- 2A. Timeline Strip (7 cols) -->
+      <section class="lg:col-span-7 glass-card rounded-3xl p-6 relative overflow-hidden" id="section-timeline">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4 text-teal-400"></i>
+            <h2 class="text-sm font-bold text-white tracking-wide uppercase">Today's Inversion Cycle</h2>
+          </div>
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="flex items-center gap-1 text-emerald-400 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Safe
+            </span>
+            <span class="flex items-center gap-1 text-rose-400 font-medium">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span> Hazard
+            </span>
+          </div>
+        </div>
+
+        <!-- 24-Hour Timeline Bar -->
+        <div class="relative pt-6 pb-2">
+          <!-- Floating "NOW" Gliding Pin -->
+          <div id="nowIndicator" class="now-indicator" style="left: 65%;">
+            <div class="relative flex flex-col items-center">
+              <span class="text-[10px] font-mono font-bold bg-white text-slate-950 px-1.5 py-0.5 rounded shadow-lg shadow-white/20 whitespace-nowrap mb-0.5">
+                NOW
+              </span>
+              <div class="relative flex items-center justify-center w-3 h-3">
+                <span class="now-pulse absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-300"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Gradient Track -->
+          <div class="h-4 rounded-full timeline-track shadow-inner flex items-center">
+            <div class="timeline-shimmer"></div>
+          </div>
+
+          <!-- Hour Markers -->
+          <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-2 px-1">
+            <span>00:00</span>
+            <span>06:00 <span class="hidden sm:inline text-rose-400/80">(Inversion)</span></span>
+            <span class="text-teal-400 font-bold">12:00</span>
+            <span>18:00 <span class="hidden sm:inline text-rose-400/80">(Inversion)</span></span>
+            <span>24:00</span>
+          </div>
+        </div>
+
+        <!-- Safe vs Hazard Hours Callout Card -->
+        <div class="mt-4 pt-4 border-t border-slate-800/60 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-teal-950/30 border border-teal-500/20 p-3 rounded-2xl flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center shrink-0">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase text-teal-400 tracking-wider block">Best Outdoor Window</span>
+              <span id="timelineSafeText" class="text-slate-200 font-medium text-[11px]">12:00 PM – 3:30 PM (Solar Mixing)</span>
+            </div>
+          </div>
+
+          <div class="bg-rose-950/20 border border-rose-500/20 p-3 rounded-2xl flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase text-rose-400 tracking-wider block">Avoid Morning & Dusk</span>
+              <span id="timelineHazardText" class="text-slate-300 font-medium text-[11px]">05:00 – 09:30 AM & 05:30 – 09:00 PM</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. Animated 'Smog-Lid' Air Column Component (5 cols) -->
+      <section class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden" id="section-smog-lid">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4 text-teal-400"></i>
+            <h2 class="text-sm font-bold text-white tracking-wide uppercase">Atmospheric Smog Lid</h2>
+          </div>
+          <!-- Crisp Status Badge ('Lid Trapped' vs 'Air Clearing') -->
+          <span id="smogLidStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide transition shadow-sm bg-rose-500/20 text-rose-300 border border-rose-500/30">
+            Lid Trapped
+          </span>
+        </div>
+
+        <!-- Vertical Air Column Graphic with Canvas + CSS Fluid Particle Simulation -->
+        <div class="smog-column-container flex flex-col justify-between p-3 select-none relative">
+          <!-- 60fps Atmospheric Particle & Thermal Updraft Canvas -->
+          <canvas id="smogLidCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+          <!-- Top Atmospheric Layer (Upper Troposphere) -->
+          <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono z-10 pointer-events-none">
+            <span class="flex items-center gap-1 text-cyan-400 font-semibold">
+              <i data-lucide="wind" class="w-3 h-3"></i> Clear Troposphere
+            </span>
+            <span>1200m</span>
+          </div>
+
+          <!-- Rising Convection Arrows (Visible when lid lifts) -->
+          <div id="convectionArrows" class="absolute inset-x-0 top-8 flex justify-around opacity-40 pointer-events-none hidden">
+            <span class="thermal-current text-teal-400 text-xs font-bold">▲</span>
+            <span class="thermal-current text-teal-300 text-xs font-bold" style="animation-delay: 0.6s;">▲</span>
+            <span class="thermal-current text-teal-400 text-xs font-bold" style="animation-delay: 1.2s;">▲</span>
+          </div>
+
+          <!-- The Animated Smog-Lid Boundary Line (moves dynamically) -->
+          <div id="smogLidLine" class="smog-lid-line pointer-events-none" style="bottom: 30%;">
+            <span class="absolute right-3 -top-5 text-[9px] font-mono font-bold uppercase tracking-wider text-rose-300 bg-slate-900/90 px-1.5 py-0.5 rounded border border-rose-500/30" id="lidAltitudeLabel">
+              Lid · 220m
+            </span>
+          </div>
+
+          <!-- Trapped Smog Haze Layer Below Lid -->
+          <div id="smogHazeLayer" class="smog-haze-layer pointer-events-none" style="height: 30%;">
+            <div class="absolute inset-0 flex items-center justify-around opacity-50">
+              <span class="dust-particle w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+              <span class="dust-particle w-2 h-2 rounded-full bg-amber-400" style="animation-delay: 1.5s;"></span>
+              <span class="dust-particle w-1.5 h-1.5 rounded-full bg-rose-500" style="animation-delay: 2.3s;"></span>
+            </div>
+          </div>
+
+          <!-- Ground Level -->
+          <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono z-10 pt-1 border-t border-slate-800/80 pointer-events-none">
+            <span class="flex items-center gap-1 font-semibold text-slate-300">
+              <i data-lucide="home" class="w-3 h-3 text-teal-400"></i> Surface Zone
+            </span>
+            <span>0m</span>
+          </div>
+        </div>
+
+        <!-- Minimal Footer: Safe Window Hours -->
+        <div class="mt-3 flex items-center justify-between text-xs pt-2 border-t border-slate-800/60">
+          <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Safe Window</span>
+          </span>
+          <span class="text-xs font-mono font-bold text-teal-300 bg-teal-950/60 border border-teal-500/30 px-2 py-0.5 rounded-lg" id="smogLidWindowPill">
+            12:00 PM – 3:30 PM
+          </span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ELEMENT 3: Focused Action Card with Smooth CSS/SVG Motion Illustrating Today's Best Move -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden" id="section-action-card">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-teal-400"></i>
+          <h2 class="text-sm font-bold text-white tracking-wide uppercase">Today's Best Move</h2>
+        </div>
+        <!-- Mode Switcher -->
+        <div class="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+          <button id="btnActionIndoor" onclick="switchActionMode('indoor')" class="px-2.5 py-1 rounded-md bg-teal-500 text-slate-950 font-bold transition">Indoor Haven</button>
+          <button id="btnActionTransit" onclick="switchActionMode('transit')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">Clean Mobility</button>
+        </div>
+      </div>
+
+      <!-- Action Card Body: Interactive Motion Illustration + 1-Sentence Advice -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- Motion Illustration (SVG Animation) -->
+        <div class="md:col-span-5 flex justify-center">
+          <div class="relative w-48 h-40 bg-slate-900/90 rounded-2xl border border-slate-800 p-3 flex items-center justify-center overflow-hidden shadow-inner">
+            <svg id="actionSvgIllustration" viewBox="0 0 160 120" class="w-full h-full">
+              <!-- Air Purifier Body -->
+              <rect x="55" y="30" width="50" height="70" rx="10" fill="#0f172a" stroke="#2dd4bf" stroke-width="2" />
+              <!-- Grille lines -->
+              <line x1="65" y1="50" x2="95" y2="50" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+              <line x1="65" y1="60" x2="95" y2="60" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+              <line x1="65" y1="70" x2="95" y2="70" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+              <line x1="65" y1="80" x2="95" y2="80" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+              <!-- Inflow dust particles -->
+              <circle cx="20" cy="50" r="3" fill="#fb7185" class="dust-particle" />
+              <circle cx="35" cy="70" r="2.5" fill="#f43f5e" class="dust-particle" style="animation-delay: 1.2s;" />
+              <circle cx="28" cy="85" r="2" fill="#fb923c" class="dust-particle" style="animation-delay: 2.1s;" />
+              <!-- Outflow clean currents -->
+              <path d="M 110,45 C 130,40 140,55 155,50" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" class="animate-breeze-1" />
+              <path d="M 110,65 C 128,60 138,75 155,70" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" class="animate-breeze-2" />
+              <path d="M 110,85 C 125,80 142,90 155,85" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" class="animate-breeze-3" />
+              <circle cx="80" cy="40" r="3" fill="#10b981" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Action Description -->
+        <div class="md:col-span-7 space-y-3">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/10 text-teal-300 border border-teal-500/20">
+            <span id="actionBadge">Smart Filtration & Sealing</span>
+          </div>
+          <h3 id="actionHeading" class="text-base sm:text-lg font-bold text-white tracking-tight">
+            Seal Windows & Run HEPA / C-R Filter
+          </h3>
+          <p id="actionDescription" class="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+            Keep exterior windows latched through morning and evening inversion traps. Run indoor air filtration in sleeping areas to keep PM2.5 under 15 µg/m³.
+          </p>
+
+          <!-- Concise Vulnerable-Group Care Micro-Chips -->
+          <div class="pt-3 border-t border-slate-800/60 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 flex items-start gap-2">
+              <span class="text-sm">👶</span>
+              <div>
+                <span class="font-bold text-slate-300 block text-[11px]">Children</span>
+                <span id="careKids" class="text-[10px] text-slate-400">Indoor play; airtight pediatric N95 outdoors</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 flex items-start gap-2">
+              <span class="text-sm">👵</span>
+              <div>
+                <span class="font-bold text-slate-300 block text-[11px]">Seniors</span>
+                <span id="careElderly" class="text-[10px] text-slate-400">Midday walks only; hydrate & monitor BP</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 flex items-start gap-2">
+              <span class="text-sm">🫁</span>
+              <div>
+                <span class="font-bold text-slate-300 block text-[11px]">Asthmatics</span>
+                <span id="careAsthma" class="text-[10px] text-slate-400">Keep rescue inhaler close; haven &lt; 15 µg/m³</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ELEMENT 4: Interactive 'Your Impact' Section with One-Tap Habit Toggles -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden" id="section-impact">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-2">
+          <i data-lucide="activity" class="w-4 h-4 text-teal-400"></i>
+          <h2 class="text-sm font-bold text-white tracking-wide uppercase">Your Direct Daily Impact</h2>
+        </div>
+        <span class="text-[11px] font-mono text-teal-300 bg-teal-500/10 border border-teal-500/20 px-2 py-0.5 rounded-md">
+          Deterministic Dose Model (impact-quantifier)
+        </span>
+      </div>
+
+      <!-- Real-Time Impact Metric Counters (3 Key Metrics) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-slate-900/80 rounded-2xl border border-slate-800 p-4 text-center sm:text-left">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+            Inhaled PM2.5 Cut
+          </span>
+          <div class="flex items-baseline justify-center sm:justify-start gap-1.5">
+            <span id="impactPm25Saved" class="text-3xl sm:text-4xl font-black text-teal-400 font-mono tracking-tight">0</span>
+            <span class="text-xs font-bold text-teal-300">µg saved</span>
+          </div>
+          <span id="impactReductionPercent" class="text-[11px] text-teal-300/80 mt-1 block font-mono">0% dose reduction</span>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-2xl border border-slate-800 p-4 text-center sm:text-left">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+            Cigarettes Equivalent
+          </span>
+          <div class="flex items-baseline justify-center sm:justify-start gap-1.5">
+            <span id="impactCigsSaved" class="text-3xl sm:text-4xl font-black text-amber-400 font-mono tracking-tight">0.0</span>
+            <span class="text-xs font-bold text-amber-300">Cigs avoided</span>
+          </div>
+          <span class="text-[11px] text-slate-400 mt-1 block">≈ 22 µg PM2.5 / cigarette</span>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-2xl border border-slate-800 p-4 text-center sm:text-left">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+            Carbon Emissions Cut
+          </span>
+          <div class="flex items-baseline justify-center sm:justify-start gap-1.5">
+            <span id="impactCo2Saved" class="text-3xl sm:text-4xl font-black text-emerald-400 font-mono tracking-tight">0.0</span>
+            <span class="text-xs font-bold text-emerald-300">kg CO₂e</span>
+          </div>
+          <span class="text-[11px] text-slate-400 mt-1 block">Tailpipe emissions saved</span>
+        </div>
+      </div>
+
+      <!-- 4 One-Tap Habit Toggles -->
+      <div class="space-y-3 pt-2 border-t border-slate-800/80">
+        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2">
+          Toggle Your Planned Habits Today:
+        </span>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Toggle 1: Delay walk -->
+          <label class="bg-slate-900/70 hover:bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="space-y-0.5">
+              <span class="text-xs font-bold text-white block">Delay outdoor walk to safe window</span>
+              <span class="text-[11px] text-slate-400 block" id="caption-delay-walk">Avoids peak morning inversion (+140 µg saved)</span>
+            </div>
+            <input type="checkbox" id="toggleDelayWalk" checked onchange="handleHabitToggle()" class="switch-input shrink-0">
+          </label>
+
+          <!-- Toggle 2: N95 on commute -->
+          <label class="bg-slate-900/70 hover:bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="space-y-0.5">
+              <span class="text-xs font-bold text-white block">Wear N95 mask on commute</span>
+              <span class="text-[11px] text-slate-400 block" id="caption-wear-n95">95% filtration efficiency (+95 µg saved)</span>
+            </div>
+            <input type="checkbox" id="toggleN95" checked onchange="handleHabitToggle()" class="switch-input shrink-0">
+          </label>
+
+          <!-- Toggle 3: Seal bedroom -->
+          <label class="bg-slate-900/70 hover:bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="space-y-0.5">
+              <span class="text-xs font-bold text-white block">Seal & filter bedroom safe haven</span>
+              <span class="text-[11px] text-slate-400 block" id="caption-seal-bedroom">Continuous 8-hr sleep protection (&lt;15 µg/m³)</span>
+            </div>
+            <input type="checkbox" id="toggleSealBedroom" checked onchange="handleHabitToggle()" class="switch-input shrink-0">
+          </label>
+
+          <!-- Toggle 4: Metro transit -->
+          <label class="bg-slate-900/70 hover:bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="space-y-0.5">
+              <span class="text-xs font-bold text-white block">Swap solo vehicle to electric metro</span>
+              <span class="text-[11px] text-slate-400 block" id="caption-metro-transit">Bypasses roadside diesel smoke (+2.2 kg CO₂e)</span>
+            </div>
+            <input type="checkbox" id="toggleMetro" checked onchange="handleHabitToggle()" class="switch-input shrink-0">
+          </label>
+        </div>
+      </div>
+
+      <!-- Vulnerability Guardrail Notice -->
+      <div class="mt-4 bg-teal-950/20 border border-teal-500/20 rounded-2xl p-3 flex items-center gap-2.5 text-xs text-slate-300">
+        <i data-lucide="shield-check" class="w-4 h-4 text-teal-400 shrink-0"></i>
+        <span>
+          <strong class="text-teal-300 font-semibold">Vulnerability Guardrail:</strong> Outdoor walks are automatically restricted indoors for children and asthmatics during high-inversion hours.
+        </span>
+      </div>
+
+      <!-- Medical Non-Diagnostic Disclaimer -->
+      <div class="mt-4 pt-3 border-t border-slate-800/60 text-[11px] text-slate-500 leading-relaxed">
+        <strong>Medical Non-Diagnostic Disclaimer:</strong> The Winter Smog Assistant provides protective lifestyle, environmental, and behavioral guidance based on air quality science. It does not provide medical diagnoses or prescriptions. For sudden breathing difficulties, chest tightness, or respiratory distress, contact emergency services or a healthcare professional immediately.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Community Hotspot Reporting Modal -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📢</span>
+          <h3 class="font-bold text-white text-sm">Report Hyperlocal Smog Event</h3>
+        </div>
+        <button onclick="closeReportModal()" class="text-slate-400 hover:text-white text-xs">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Report open burning or heavy smoke. Active reports alert neighbors and automatically update ventilation guidance for 4 hours.
+      </p>
+
+      <form id="hotspotForm" class="space-y-3 text-xs" onsubmit="submitHotspotReport(event)">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">City</label>
+          <input type="text" id="reportCity" required value="Kolkata" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Neighborhood / Landmark</label>
+          <input type="text" id="reportNeighborhood" required placeholder="e.g. Park Circus, Salt Lake Sector V" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Incident Type</label>
+          <select id="reportType" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
+            <option value="Open Waste / Leaf Burning">Open Waste / Dry Leaf Burning</option>
+            <option value="Uncovered Construction Dust">Uncovered Construction Dust</option>
+            <option value="Heavy Diesel Truck Idling">Heavy Diesel Truck Idling</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Severity</label>
+          <select id="reportSeverity" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
+            <option value="High">High (Dense smoke)</option>
+            <option value="Critical">Critical (Severe breathing hazard)</option>
+            <option value="Moderate">Moderate (Noticeable odor/haze)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Brief Details</label>
+          <textarea id="reportDesc" rows="2" required placeholder="e.g. Plastic/trash burning in open lot." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="closeReportModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+          <button type="submit" id="btnSubmitReport" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-medium shadow-md shadow-rose-600/30">Submit Alert</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Multilingual Bulletin Toast -->
+  <div id="bulletinToast" class="toast-notice bg-slate-900 border border-teal-500/40 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+    <div class="w-7 h-7 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold">
+      ✓
+    </div>
+    <div class="text-xs">
+      <span class="font-bold text-teal-300 block" id="toastTitle">Copied to Clipboard!</span>
+      <span class="text-slate-300" id="toastMessage">WhatsApp-ready neighborhood bulletin is ready to paste.</span>
+    </div>
+  </div>
+
+  <!-- Clean Production Footer -->
+  <footer class="relative z-10 border-t border-slate-800/60 py-6 text-xs text-slate-400 bg-slate-950/60 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 text-slate-300 font-medium">
+          <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+          <span>Winter Smog Assistant</span>
+          <span class="text-slate-600">·</span>
+          <span class="text-slate-400">Open-Meteo European CAMS & ECMWF Telemetry</span>
+          <span class="text-slate-600">·</span>
+          <span class="text-teal-400 font-mono text-[11px]">xAI Grok (grok-4.7)</span>
+        </div>
+        <div class="flex items-center gap-2 text-slate-500 font-mono text-[11px]">
+          <span>PM2.5 & PM10 in µg/m³</span>
+          <span class="text-slate-700">|</span>
+          <span>GEMINI.md Certified</span>
+        </div>
+      </div>
+      <div class="text-[11px] text-slate-500 leading-relaxed border-t border-slate-900 pt-3">
+        <strong class="text-slate-400">Telemetry & Health Caveat:</strong> Telemetry reflects real-time numerical weather prediction & atmospheric model assimilations ([MODEL ESTIMATE / FORECAST]). Vulnerable individuals—including infants, asthmatics, and seniors with hypertension—should strictly prioritize indoor safe havens during nocturnal and morning radiation inversion peaks. This system provides evidence-backed behavioral mitigations and does not provide medical diagnoses or prescriptions.
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Script -->
+  <script src="/static/app.js"></script>
+</body>
+</html>

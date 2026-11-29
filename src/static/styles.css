@@ -1,0 +1,330 @@
+/* Winter Smog Assistant - Calm, Motion-Driven Styles */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --ring-size: 200px;
+  --ring-stroke: 10;
+  --ring-circumference: 565.48; /* 2 * PI * 90 */
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #080d1a;
+  color: #f1f5f9;
+  overflow-x: hidden;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Atmospheric Ambient Breathing Glow */
+.ambient-glow {
+  position: fixed;
+  top: -150px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, rgba(99, 102, 241, 0.08) 45%, rgba(8, 13, 26, 0) 70%);
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  animation: breathe 8s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  0% {
+    opacity: 0.6;
+    transform: translateX(-50%) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+/* Glass Surface */
+.glass-card {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(45, 212, 191, 0.25);
+  box-shadow: 0 25px 50px -12px rgba(13, 148, 136, 0.15);
+}
+
+/* Circular Air Quality Ring */
+.ring-track {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+.ring-indicator {
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.25, 1, 0.5, 1), stroke 0.6s ease;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  stroke-dasharray: 565.48;
+  stroke-dashoffset: 565.48;
+}
+
+/* Subtle Pulsing Ring Glow */
+.ring-glow-pulse {
+  animation: ring-pulse 4s ease-in-out infinite;
+}
+
+@keyframes ring-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 12px rgba(20, 184, 166, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgba(20, 184, 166, 0.6));
+  }
+}
+
+/* Timeline Strip & Shimmer */
+.timeline-track {
+  background: linear-gradient(90deg, 
+    #f43f5e 0%,    /* Dawn Smog Trap */
+    #fb923c 20%,   /* Morning Inversion */
+    #14b8a6 42%,   /* Midday Safe Window Start */
+    #10b981 55%,   /* Midday Solar Peak */
+    #14b8a6 65%,   /* Safe Window End */
+    #fb7185 75%,   /* Evening Inversion */
+    #e11d48 90%,   /* Night Trapped Smog */
+    #6366f1 100%
+  );
+  position: relative;
+  overflow: hidden;
+}
+
+.timeline-shimmer {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 4s infinite ease-in-out;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 200%; }
+}
+
+/* Now Indicator Pin */
+.now-indicator {
+  position: absolute;
+  top: -8px;
+  transform: translateX(-50%);
+  transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 20;
+}
+
+.now-pulse {
+  animation: ping-slow 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping-slow {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* --- Smog-Lid Column Animation --- */
+.smog-column-container {
+  height: 220px;
+  position: relative;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #050b14 0%, #0a1122 35%, #111a2e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#smogLidCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.smog-lid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #fb7185, #f43f5e, #fb7185, transparent);
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.6), 0 0 4px rgba(244, 63, 94, 0.9);
+  transition: bottom 1.2s cubic-bezier(0.34, 1.3, 0.64, 1), background 0.8s ease, box-shadow 0.8s ease;
+  z-index: 10;
+}
+
+.smog-lid-lifted {
+  background: linear-gradient(90deg, transparent, #2dd4bf, #14b8a6, #2dd4bf, transparent);
+  box-shadow: 0 0 16px rgba(20, 184, 166, 0.6), 0 0 4px rgba(20, 184, 166, 0.9);
+}
+
+.smog-haze-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.18) 0%, rgba(251, 146, 60, 0.28) 40%, rgba(180, 83, 9, 0.4) 100%);
+  transition: height 1.2s cubic-bezier(0.34, 1.3, 0.64, 1), background 0.8s ease;
+  z-index: 5;
+}
+
+.smog-haze-lifted {
+  background: linear-gradient(180deg, rgba(20, 184, 166, 0.08) 0%, rgba(45, 212, 191, 0.12) 50%, rgba(13, 148, 136, 0.18) 100%);
+}
+
+/* Rising Thermal Convection Arrows */
+@keyframes thermal-rise {
+  0% {
+    transform: translateY(15px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-25px);
+    opacity: 0;
+  }
+}
+
+.thermal-current {
+  animation: thermal-rise 2.6s infinite ease-out;
+}
+
+/* --- Habit Toggle Switch Styling --- */
+.switch-input {
+  appearance: none;
+  width: 42px;
+  height: 24px;
+  background-color: #1e293b;
+  border-radius: 9999px;
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.switch-input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background-color: #94a3b8;
+  border-radius: 50%;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+}
+
+.switch-input:checked {
+  background-color: #14b8a6;
+  border-color: #2dd4bf;
+}
+
+.switch-input:checked::after {
+  transform: translateX(18px);
+  background-color: #042f2e;
+}
+
+/* Toast Notification */
+.toast-notice {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 60;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.toast-notice.show {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* SVG Motion Graphics for Action Card */
+@keyframes breeze-flow {
+  0% {
+    stroke-dashoffset: 60;
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.2;
+  }
+}
+
+.animate-breeze-1 {
+  stroke-dasharray: 20, 10;
+  animation: breeze-flow 3.5s linear infinite;
+}
+
+.animate-breeze-2 {
+  stroke-dasharray: 15, 8;
+  animation: breeze-flow 2.8s linear infinite reverse;
+}
+
+.animate-breeze-3 {
+  stroke-dasharray: 25, 12;
+  animation: breeze-flow 4.2s linear infinite;
+}
+
+/* Floating Particle Animation */
+@keyframes particle-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate(-15px, -8px) scale(0.85);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.7;
+  }
+}
+
+.dust-particle {
+  animation: particle-drift 4s ease-in-out infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080d1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
